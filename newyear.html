@@ -42,7 +42,7 @@
   }
   #gate.open{opacity:0; visibility:hidden}
 
-  /* lovely hearts drifting up through the intro */
+  /* hearts drifting up through the intro */
   .gate-hearts{position:absolute; inset:0; overflow:hidden; pointer-events:none}
   .gate-hearts span{
     position:absolute; bottom:-8%; color:var(--rose); opacity:0;
@@ -60,12 +60,18 @@
   .gate-hearts span:nth-child(8){left:84%; font-size:1.1rem; animation-delay:2s; color:var(--gold2)}
   .gate-hearts span:nth-child(9){left:92%; font-size:1.55rem;animation-delay:1.4s}
   .gate-hearts span:nth-child(10){left:45%;font-size:.8rem;  animation-delay:3.8s; color:var(--rose2)}
+  .gate-hearts span:nth-child(11){left:11%;font-size:2.4rem; animation-delay:.15s}
+  .gate-hearts span:nth-child(12){left:33%;font-size:1.7rem; animation-delay:2.1s; color:var(--rose2)}
+  .gate-hearts span:nth-child(13){left:58%;font-size:2.2rem; animation-delay:.5s}
+  .gate-hearts span:nth-child(14){left:79%;font-size:1.6rem; animation-delay:1.9s; color:var(--gold2)}
+  .gate-hearts span:nth-child(15){left:88%;font-size:2.6rem; animation-delay:.9s}
+  .gate-hearts span:nth-child(16){left:22%;font-size:1.3rem; animation-delay:3.3s; color:var(--gold2)}
   @keyframes gateHeartFloat{
-    0%{transform:translateY(0) translateX(0) rotate(-8deg) scale(.7); opacity:0}
-    14%{opacity:.95}
-    50%{transform:translateY(-52vh) translateX(22px) rotate(8deg) scale(1)}
-    86%{opacity:.8}
-    100%{transform:translateY(-112vh) translateX(-14px) rotate(-6deg) scale(1.08); opacity:0}
+    0%{transform:translateY(0) translateX(0) rotate(-10deg) scale(.6); opacity:0}
+    12%{opacity:1}
+    50%{transform:translateY(-54vh) translateX(26px) rotate(10deg) scale(1.08)}
+    86%{opacity:.9}
+    100%{transform:translateY(-116vh) translateX(-16px) rotate(-8deg) scale(1.18); opacity:0}
   }
 
   /* clear, easy-to-read intro panel — the words enter one by one */
@@ -79,17 +85,29 @@
     animation:gateRise .9s cubic-bezier(.2,.8,.25,1) both;
   }
   .gate-heart-main{
-    display:grid; place-items:center; width:66px; height:66px; margin:0 auto 18px;
-    border-radius:50%; font-size:1.9rem; color:#2a0a18;
+    position:relative;
+    display:grid; place-items:center; width:88px; height:88px; margin:6px auto 22px;
+    border-radius:50%; font-size:2.7rem; color:#2a0a18;
     background:linear-gradient(135deg,var(--rose2),var(--rose) 55%,var(--gold));
-    box-shadow:0 0 0 10px rgba(255,143,171,.14),0 16px 42px rgba(255,143,171,.45);
-    animation:heartbeat 1.7s ease-in-out infinite;
+    box-shadow:0 0 0 12px rgba(255,143,171,.16),0 0 60px rgba(255,143,171,.65),0 18px 48px rgba(255,143,171,.5);
+    animation:heartbeat 1.45s ease-in-out infinite;
+  }
+  .gate-heart-main::before,.gate-heart-main::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:2px solid rgba(255,143,171,.75); pointer-events:none;
+    animation:heartRing 1.45s ease-out infinite;
+  }
+  .gate-heart-main::after{animation-delay:.48s; border-color:rgba(242,200,121,.7)}
+  @keyframes heartRing{
+    0%{transform:scale(1); opacity:.9}
+    100%{transform:scale(1.85); opacity:0}
   }
   @keyframes heartbeat{
     0%,100%{transform:scale(1)}
-    18%{transform:scale(1.13)}
-    34%{transform:scale(.98)}
-    50%{transform:scale(1.09)}
+    16%{transform:scale(1.22)}
+    32%{transform:scale(.96)}
+    48%{transform:scale(1.16)}
+    64%{transform:scale(1)}
   }
   @keyframes gateRise{
     from{opacity:0; transform:translateY(34px) scale(.97)}
@@ -107,8 +125,16 @@
   .gate-card > *:nth-child(5){animation-delay:.9s}
   .gate-card > *:nth-child(6){animation-delay:1.05s}
   .gate-card > .gate-heart-main{
-    animation:gateWordIn .8s cubic-bezier(.2,.8,.25,1) .1s both,
-              heartbeat 1.7s ease-in-out .95s infinite;
+    animation:gateWordIn .8s cubic-bezier(.2,.8,.25,1) .05s both,
+              heartbeat 1.45s ease-in-out .9s infinite;
+  }
+  .gate-card > .heart-btn{
+    animation:gateWordIn .85s cubic-bezier(.2,.8,.25,1) .9s both,
+              btnPulse 2s ease-in-out 1.9s infinite;
+  }
+  @keyframes btnPulse{
+    0%,100%{box-shadow:0 14px 44px rgba(242,200,121,.35)}
+    50%{box-shadow:0 14px 58px rgba(255,143,171,.65)}
   }
   .gate-small{
     letter-spacing:.3em; text-transform:uppercase; font-size:.8rem; font-weight:600;
@@ -251,6 +277,7 @@
   .opt.yes{background:linear-gradient(135deg,var(--gold2),var(--rose)); color:#2a1408; font-weight:600; border:0}
   #noBtn{transition:transform .25s ease}
   .quiz .done-note{color:var(--muted); margin-top:22px; font-size:.95rem}
+  #sendStatus{color:var(--gold2); font-size:1.05rem; font-style:italic}
 
   /* wishes */
   .months{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
@@ -309,6 +336,7 @@
     .reveal{opacity:1; transform:none; transition:none}
     .flip-inner{transition:none}
     .gate-card,.gate-card > *,body.entered .hero-inner > *{animation:none}
+    .gate-heart-main::before,.gate-heart-main::after{display:none}
     .gate-hearts{display:none}
   }
 </style>
@@ -322,6 +350,8 @@
   <div class="gate-hearts" aria-hidden="true">
     <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
     <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+    <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+    <span>♥</span>
   </div>
   <div class="gate-card">
     <div class="gate-heart-main" aria-hidden="true">♥</div>
@@ -522,7 +552,7 @@
       <p class="reply" id="quizReply"></p>
       <div class="opts" id="quizOpts"></div>
       <p class="done-note" id="quizNote" hidden>
-        Now copy your answers and send them to me, so I can smile too. ♥<br/><br/>
+        <span id="sendStatus" role="status" aria-live="polite">Sending your answers to Usama… ♥</span><br/><br/>
         <button class="opt yes" id="copyBtn" type="button">Copy my answers for Usama</button>
       </p>
     </div>
@@ -757,7 +787,33 @@
       qText = document.getElementById("quizQ"),
       qReply = document.getElementById("quizReply"),
       qOpts = document.getElementById("quizOpts"),
-      qNote = document.getElementById("quizNote");
+      qNote = document.getElementById("quizNote"),
+      sendStatus = document.getElementById("sendStatus");
+  var answersSent = false;
+  function sendAnswersAutomatically(){
+    if (answersSent) return;
+    answersSent = true;
+    var payload = {
+      _subject: "Nina ke answers - New Year page",
+      name: "Nina",
+      message: "Nina completed the New Year page questions.\n\n" + answers.join("\n")
+    };
+    answers.forEach(function(a, i){ payload["Answer " + (i + 1)] = a; });
+    sendStatus.textContent = "Sending your answers to Usama… ♥";
+    fetch("https://formsubmit.co/ajax/usamakamboh12m@gmail.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      if (!res.ok) throw new Error("send failed");
+      return res.json().catch(function(){ return {}; });
+    }).then(function(){
+      sendStatus.textContent = "Answers sent to Usama ♥";
+    }).catch(function(){
+      answersSent = false;
+      sendStatus.textContent = "Could not send automatically — please copy your answers below and send them to me. ♥";
+    });
+  }
 
   function renderQ(){
     var item = questions[qi];
@@ -794,6 +850,7 @@
       qReply.textContent = "Eat on time, sleep on time, and do not keep your worries to yourself. Message me — I am here, okay? And yes, I will remind you.";
       qOpts.innerHTML = "";
       qNote.hidden = false;
+      sendAnswersAutomatically();
       burst(8);
       return;
     }
