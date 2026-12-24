@@ -135,10 +135,6 @@
   .sdot.active{color:var(--gold2)}
   .sdot.active i{background:var(--rose); transform:scale(1.45);
     box-shadow:0 0 16px rgba(255,143,171,.95)}
-  #gateMusicBtn{position:absolute; z-index:5; left:26px; top:26px;
-    border:1px solid rgba(242,200,121,.5); background:rgba(6,11,32,.72); color:var(--gold2);
-    border-radius:999px; padding:10px 20px; font-size:.92rem; font-weight:500}
-  #gateMusicBtn[hidden]{display:none}
   #skipBtn{position:absolute; z-index:5; right:26px; top:26px;
     border:1px solid rgba(242,200,121,.5); background:rgba(6,11,32,.72); color:var(--gold2);
     border-radius:999px; padding:10px 20px; font-size:.92rem; font-weight:500}
@@ -385,13 +381,6 @@
     text-shadow:0 2px 14px rgba(0,0,0,.95)}
   footer .powered{margin-top:16px}
 
-  #musicBtn{
-    position:fixed; right:16px; z-index:40;
-    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    border:1px solid var(--line); background:rgba(13,22,56,.82); backdrop-filter:blur(8px);
-    color:var(--gold2); border-radius:999px; padding:12px 20px; font-size:.92rem;
-    box-shadow:0 10px 30px rgba(0,0,0,.4);
-  }
 
   .reveal{opacity:1; transform:none}
 
@@ -450,7 +439,6 @@
     <span class="sdot"><i></i>Rose</span>
     <span class="sdot"><i></i>Bouquet</span>
   </div>
-  <button id="gateMusicBtn" type="button" aria-pressed="true" hidden>♪ Music on</button>
   <button id="skipBtn" type="button" hidden>Skip →</button>
 
   <div class="gate-card">
@@ -705,11 +693,10 @@
       <div class="tease">
         <p class="tease-small">One more thing…</p>
         <p>Nina, I want to tell you something...</p>
-        <p>What I have kept secret in my heart for a very long time,
-        I can't keep it inside anymore.</p>
-        <p class="big">Tonight, I will tell you who I truly love.</p>
-        <p>Tonight itself — no more waiting. This is true love,
-        and tonight, you will know.</p>
+        <p>I am in love with someone,
+        so I will tell you in the morning.</p>
+        <p class="big">In the morning, I will tell you.</p>
+        <p>Just wait a little more — in the morning, you will know.</p>
       </div>
       <p class="from">Usama — Almost 3 Years, Still Counting</p>
       <p class="powered">Powered by Osama</p>
@@ -721,8 +708,6 @@
     <p class="powered">Powered by Osama</p>
   </footer>
 </main>
-
-<button id="musicBtn" type="button" aria-pressed="false">♪ Play the music</button>
 
 <script>
 (function(){
@@ -812,171 +797,6 @@
   }
   loop();
 
-
-  /* ---------- soft background music, a scene for each moment ----------
-     Galaxy: deep, slow space pads with sparse star bells.
-     Rose & bouquet: a warm, gentle piano melody with soft chords.
-     It starts when she taps Begin (a real tap, so sound is allowed),
-     changes with the scene, and keeps playing lightly after Enter. */
-  var actx = null, masterGain = null, wetGain = null;
-  var musicOn = true, musicScene = "galaxy", musicGen = 0, musicTimers = [];
-  var melodyIdx = 0, chordIdx = 0, arpIdx = 0;
-  var musicBtnEl = document.getElementById("musicBtn");
-  var gateMusicBtn = document.getElementById("gateMusicBtn");
-  var MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33,
-                440.00, 523.25, 587.33, 659.25, 587.33, 523.25,
-                493.88, 587.33, 659.25, 783.99, 880.00, 783.99,
-                659.25, 587.33, 523.25, 587.33, 523.25, 0];
-  var GALAXY_CHORDS = [[110,164.81,261.63,392.00],[87.31,174.61,261.63,349.23],
-                       [98.00,196.00,293.66,392.00],[110,164.81,246.94,329.63]];
-  var WARM_CHORDS = [[261.63,329.63,392.00],[220.00,261.63,329.63],
-                     [174.61,220.00,261.63],[196.00,246.94,293.66]];
-  var STAR_BELLS = [1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
-  var ARP = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25];
-
-  function ensureAudio(){
-    if (actx){ if (actx.state === "suspended") actx.resume(); return true; }
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    actx = new AC();
-    var comp = actx.createDynamicsCompressor();
-    comp.threshold.value = -24; comp.ratio.value = 6;
-    comp.connect(actx.destination);
-    masterGain = actx.createGain();
-    masterGain.gain.value = 0;
-    masterGain.connect(comp);
-    /* a soft hall reverb, made from decaying noise */
-    var conv = actx.createConvolver();
-    var len = Math.floor(actx.sampleRate * 2.8);
-    var buf = actx.createBuffer(2, len, actx.sampleRate);
-    for (var ch = 0; ch < 2; ch++){
-      var data = buf.getChannelData(ch);
-      for (var i = 0; i < len; i++){
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-      }
-    }
-    conv.buffer = buf;
-    wetGain = actx.createGain(); wetGain.gain.value = 0.55;
-    wetGain.connect(conv); conv.connect(masterGain);
-    return true;
-  }
-  function send(oscGain, wetAmt){
-    oscGain.connect(masterGain);
-    if (wetAmt > 0){
-      var w = actx.createGain(); w.gain.value = wetAmt;
-      oscGain.connect(w); w.connect(wetGain);
-    }
-  }
-  function padChord(freqs, dur, vol, type){
-    var t = actx.currentTime;
-    freqs.forEach(function(f){
-      [-4, 3].forEach(function(det){
-        var osc = actx.createOscillator(), g = actx.createGain();
-        var flt = actx.createBiquadFilter();
-        osc.type = type; osc.frequency.value = f; osc.detune.value = det;
-        flt.type = "lowpass"; flt.frequency.value = 900;
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + dur * 0.38);
-        g.gain.linearRampToValueAtTime(0, t + dur);
-        osc.connect(flt); flt.connect(g); send(g, 0.8);
-        osc.start(t); osc.stop(t + dur + 0.1);
-      });
-    });
-  }
-  function bell(freq, vol, dur){
-    var t = actx.currentTime;
-    [[freq, vol], [freq * 2, vol * 0.32], [freq * 3.01, vol * 0.1]].forEach(function(pair){
-      var osc = actx.createOscillator(), g = actx.createGain();
-      osc.type = "sine"; osc.frequency.value = pair[0];
-      g.gain.setValueAtTime(pair[1], t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g); send(g, 0.9);
-      osc.start(t); osc.stop(t + dur + 0.1);
-    });
-  }
-  function pianoNote(freq, vol){
-    if (!freq) return;
-    var t = actx.currentTime;
-    [[freq, vol, "triangle"], [freq * 2, vol * 0.35, "sine"],
-     [freq * 3, vol * 0.1, "sine"]].forEach(function(p){
-      var osc = actx.createOscillator(), g = actx.createGain();
-      osc.type = p[2]; osc.frequency.value = p[0];
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(p[1], t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-      osc.connect(g); send(g, 0.55);
-      osc.start(t); osc.stop(t + 2);
-    });
-  }
-  function later(gen, fn, ms){
-    musicTimers.push(setTimeout(function(){ if (gen === musicGen) fn(); }, ms));
-  }
-  function fadeMaster(to, secs){
-    if (!actx) return;
-    var t = actx.currentTime;
-    masterGain.gain.cancelScheduledValues(t);
-    masterGain.gain.setValueAtTime(masterGain.gain.value, t);
-    masterGain.gain.linearRampToValueAtTime(to, t + secs);
-  }
-  function updateMusicLabels(){
-    musicBtnEl.setAttribute("aria-pressed", musicOn ? "true" : "false");
-    gateMusicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
-    musicBtnEl.textContent = !actx ? "♪ Play the music"
-      : (musicOn ? "♪ Pause the music" : "♪ Play the music");
-    gateMusicBtn.textContent = musicOn ? "♪ Music on" : "♪ Music off";
-  }
-  function startSceneMusic(scene){
-    if (scene === musicScene && musicOn && actx && musicTimers.length) return;
-    musicScene = scene;
-    if (!musicOn || !ensureAudio()){ updateMusicLabels(); return; }
-    musicGen++;
-    var gen = musicGen;
-    musicTimers.forEach(clearTimeout); musicTimers = [];
-    fadeMaster(scene === "galaxy" ? 0.5 : 0.42, 2.2);
-    updateMusicLabels();
-    if (scene === "galaxy"){
-      (function pads(){
-        padChord(GALAXY_CHORDS[chordIdx % GALAXY_CHORDS.length], 6.4, 0.028, "sine");
-        chordIdx++;
-        later(gen, pads, 5200);
-      })();
-      (function bells(){
-        bell(STAR_BELLS[Math.floor(Math.random() * STAR_BELLS.length)], 0.035, 3.2);
-        later(gen, bells, 1300 + Math.random() * 1400);
-      })();
-    } else {
-      (function pads(){
-        padChord(WARM_CHORDS[chordIdx % WARM_CHORDS.length], 5.6, 0.02, "triangle");
-        chordIdx++;
-        later(gen, pads, 4700);
-      })();
-      (function tune(){
-        pianoNote(MELODY[melodyIdx % MELODY.length], 0.075);
-        melodyIdx++;
-        later(gen, tune, 640);
-      })();
-      if (scene === "bouquet"){
-        (function sparkle(){
-          bell(ARP[arpIdx % ARP.length] * 2, 0.016, 1.8);
-          arpIdx++;
-          later(gen, sparkle, 1280);
-        })();
-      }
-    }
-  }
-  function stopMusic(){
-    musicGen++;
-    musicTimers.forEach(clearTimeout); musicTimers = [];
-    fadeMaster(0, 0.7);
-    updateMusicLabels();
-  }
-  function toggleMusic(){
-    musicOn = !musicOn;
-    if (musicOn) startSceneMusic(musicScene); else stopMusic();
-  }
-  musicBtnEl.addEventListener("click", toggleMusic);
-  gateMusicBtn.addEventListener("click", toggleMusic);
-  updateMusicLabels();
 
   /* ---------- gate: name first, then galaxy -> rose -> bouquet -> Enter ---------- */
   var gate = document.getElementById("gate");
@@ -1539,7 +1359,6 @@
     for (var d = 0; d < showDots.length; d++){
       showDots[d].classList.toggle("active", d === i);
     }
-    startSceneMusic(["galaxy", "rose", "bouquet"][i]);
   }
 
   var showRAF = null, showStart = 0;
@@ -1577,7 +1396,6 @@
     skipBtn.hidden = true;
     gate.classList.remove("showing");
     gate.classList.add("ready");
-    startSceneMusic("bouquet");
   }
   skipBtn.addEventListener("click", finishShow);
 
@@ -1613,12 +1431,9 @@
       "Thousands of kilometres could not stop this wish from reaching you. " +
       "Tap below, " + name + " — I made this whole sky for you.";
     document.title = "Happy New Year, " + name + " — A Surprise For You";
-    gateMusicBtn.hidden = false;
     if (reduceMotion){
       gate.classList.add("ready");
-      startSceneMusic("bouquet");
     } else {
-      startSceneMusic("galaxy");
       startShow();
     }
   });
@@ -1627,7 +1442,6 @@
     gate.classList.add("open");
     document.body.classList.add("entered");
     document.body.style.overflow = "";
-    if (musicOn && actx) fadeMaster(0.34, 2.5);
     burst(6);
     setTimeout(function(){ gate.style.display = "none"; }, 1200);
   });
